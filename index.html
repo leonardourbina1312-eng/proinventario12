@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario PRO - Productos Artesanales</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        header h1 { font-size: 2em; }
+        header p { opacity: 0.9; font-size: 13px; margin-top: 5px; }
+        .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .header-actions button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .header-actions button:hover {
+            background: rgba(255,255,255,0.35);
+            transform: translateY(-2px);
+        }
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            flex-wrap: wrap;
+        }
+        .nav-tabs button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            min-width: 140px;
+        }
+        .nav-tabs button:hover { background: #e9ecef; color: #495057; }
+        .nav-tabs button.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        .tab-content { display: none; padding: 25px; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+            font-size: 12px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .btn {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+            margin: 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-info { background: #17a2b8; color: white; }
+        .btn-dark { background: #343a40; color: white; }
+        .btn-sm { padding: 6px 10px; font-size: 11px; }
+        .table-container {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 11px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        td { padding: 10px; border-bottom: 1px solid #dee2e6; font-size: 12px; }
+        tr:hover { background: #f8f9fa; }
+        .stock-bajo { background: #fff3cd !important; }
+        .stock-critico { background: #f8d7da !important; }
+        .stock-ok { background: #d4edda !important; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card h3 { font-size: 1.8em; margin-bottom: 3px; }
+        .stat-card p { font-size: 12px; opacity: 0.95; }
+        .stat-card.c1 { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-card.c2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card.c3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-card.c4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .stat-card.c5 { background: linear-gradient(135deg, #fa709a, #fee140); color: #333; }
+        .stat-card.c6 { background: linear-gradient(135deg, #30cfd0, #330867); }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-content h2 { margin-bottom: 20px; color: #333; font-size: 1.3em; }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .search-box:focus { outline: none; border-color: #667eea; }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+        .card h3 {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .movimiento-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .movimiento-item:last-child { border-bottom: none; }
+        .movimiento-entrada { border-left: 3px solid #28a745; padding-left: 10px; }
+        .movimiento-salida { border-left: 3px solid #dc3545; padding-left: 10px; }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 13px;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4em; }
+            .nav-tabs button { flex: 1 1 50%; font-size: 12px; padding: 12px; }
+        }
+        .filtro-fechas {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .filtro-fechas input {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .highlight { background: yellow; font-weight: bold; }
+        .existe-ok { color: #28a745; font-weight: 600; }
+        .existe-bajo { color: #ff9800; font-weight: 600; }
+        .existe-cero { color: #dc3545; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>📦 Sistema de Inventario PRO</h1>
+                <p>Gestión completa de productos artesanales · v2.0</p>
+            </div>
+            <div class="header-actions">
+                <button onclick="abrirAyuda()">❓ Ayuda</button>
+                <button onclick="exportarCSV('inventarioCompleto')">💾 Backup</button>
+                <button onclick="abrirHistorialModal()">📜 Historial</button>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="active" onclick="showTab('dashboard', this)">📊 Dashboard</button>
+            <button onclick="showTab('productos', this)">📦 Productos</button>
+            <button onclick="showTab('entradas', this)">📥 Entradas</button>
+            <button onclick="showTab('salidas', this)">📤 Salidas/Ventas</button>
+            <button onclick="showTab('reportes', this)">📈 Reportes</button>
+            <button onclick="showTab('config', this)">⚙️ Configuración</button>
+        </nav>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <h2 class="section-title">
+                📊 Panel de Control
+                <div class="btn-group" style="margin:0;">
+                    <button class="btn btn-info btn-sm" onclick="abrirModalEntradaRapida()">📥 Entrada Rápida</button>
+                    <button class="btn btn-warning btn-sm" onclick="abrirModalSalidaRapida()">📤 Salida Rápida</button>
+                    <button class="btn btn-primary btn-sm" onclick="actualizarDashboard()">🔄 Actualizar</button>
+                </div>
+            </h2>
+
+            <div class="stats-grid">
+                <div class="stat-card c1">
+                    <h3 id="totalProductos">0</h3>
+                    <p>📦 Total Productos</p>
+                </div>
+                <div class="stat-card c2">
+                    <h3 id="totalInversion">$0</h3>
+                    <p>💰 Inversión Total</p>
+                </div>
+                <div class="stat-card c3">
+                    <h3 id="totalGanancia">$0</h3>
+                    <p>📈 Ganancia Potencial</p>
+                </div>
+                <div class="stat-card c4">
+                    <h3 id="totalUnidades">0</h3>
+                    <p>📊 Unidades en Stock</p>
+                </div>
+                <div class="stat-card c5">
+                    <h3 id="stockBajo">0</h3>
+                    <p>⚠️ Stock Bajo</p>
+                </div>
+                <div class="stat-card c6">
+                    <h3 id="valorVenta">$0</h3>
+                    <p>🏷️ Valor Venta Total</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- EXISTENCIAS -->
+                <div class="card">
+                    <h3>
+                        📋 Existencias Actuales
+                        <button class="btn btn-info btn-sm" onclick="showTab('productos', document.querySelectorAll('.nav-tabs button')[1])">Ver todo →</button>
+                    </h3>
+                    <input type="text" class="search-box" id="buscarExistencia" placeholder="🔍 Buscar producto..." onkeyup="filtrarExistencias()" style="padding:8px; margin-bottom:10px;">
+                    <div id="existenciasContainer" style="max-height: 400px; overflow-y:auto;"></div>
+                </div>
+
+                <!-- MOVIMIENTOS RECIENTES -->
+                <div class="card">
+                    <h3>
+                        🔄 Últimos Movimientos
+                        <button class="btn btn-info btn-sm" onclick="verTodosMovimientos()">Ver todo →</button>
+                    </h3>
+                    <div id="movimientosContainer" style="max-height: 400px; overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h3>
+                    ⚠️ Alertas de Stock Bajo
+                    <button class="btn btn-warning btn-sm" onclick="generarOrdenCompra()">🛒 Generar Orden de Compra</button>
+                </h3>
+                <div class="table-container" style="max-height: 300px;">
+                    <table id="alertasTable">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Producto</th>
+                                <th>Stock</th>
+                                <th>Mín.</th>
+                                <th>Faltante</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTOS -->
+        <div id="productos" class="tab-content">
+            <h2 class="section-title">📦 Gestión de Productos</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="abrirModalProducto()">➕ Nuevo Producto</button>
+                <button class="btn btn-success" onclick="cargarProductosEjemplo()">📋 Cargar Ejemplos</button>
+                <button class="btn btn-info" onclick="exportarCSV('productos')">📥 Exportar CSV</button>
+                <button class="btn btn-warning" onclick="abrirModalImportar()">📤 Importar CSV</button>
+                <button class="btn btn-dark" onclick="abrirModalReporteProductos()">🖨️ Imprimir Lista</button>
+            </div>
+            <input type="text" class="search-box" id="buscarProducto" placeholder="🔍 Buscar por nombre, SKU o categoría..." onkeyup="filtrarProductos()">
+            
+            <div class="filtro-fechas">
+                <label style="font-size:13px; font-weight:600;">Filtrar por categoría:</label>
+                <select id="filtroCategoria" onchange="filtrarProductos()" style="padding:8px; border:2px solid #dee2e6; border-radius:8px;">
+                    <option value="">Todas</option>
+                    <option value="Materia Prima">Materia Prima</option>
+                    <option value="Producto en Proceso">Producto en Proceso</option>
+                    <option value="Producto Terminado">Producto Terminado</option>
+                </select>
+                <label style="font-size:13px; font-weight:600;">Ordenar por:</label>
+                <select id="ordenProductos" onchange="renderProductos()" style="padding:8px; border:2px solid #dee2e6; border-radius:8px;">
+                    <option value="nombre">Nombre</option>
+                    <option value="stock">Stock (menor)</option>
+                    <option value="stockDesc">Stock (mayor)</option>
+                    <option value="ganancia">Ganancia</option>
+                    <option value="inversion">Inversión</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table id="productosTable">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Existencia</th>
+                            <th>Mín.</th>
+                            <th>Costo</th>
+                            <th>Venta</th>
+                            <th>Ganancia Unit.</th>
+                            <th>Inv. Total</th>
+                            <th>Ubicación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ENTRADAS -->
+        <div id="entradas" class="tab-content">
+            <h2 class="section-title">📥 Registro de Entradas (Mercancía Recibida)</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    <input type="date" id="entradaFecha" required>
+                </div>
+                <div class="form-group">
+                    <label>Producto *</label>
+                    <select id="entradaProducto" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad *</label>
+                    <input type="number" id="entradaCantidad" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Evento / Ubicación *</label>
+                    <input type="text" id="entradaEvento" placeholder="Ej: Bodega principal, Feria..." required>
+                </div>
+                <div class="form-group">
+                    <label>Responsable *</label>
+                    <input type="text" id="entradaResponsable" placeholder="Nombre de quien recibe" required>
+                </div>
+                <div class="form-group">
+                    <label>Costo Unitario (opcional)</label>
+                    <input type="number" id="entradaCosto" min="0" step="0.01" placeholder="Actualiza precio costo">
+                </div>
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea id="entradaObs" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="registrarEntrada()">📥 Registrar Entrada</button>
+                <button class="btn btn-info" onclick="exportarCSV('entradas')">📥 Exportar CSV</button>
+                <button class="btn btn-warning" onclick="limpiarFormEntrada()">🗑️ Limpiar Formulario</button>
+            </div>
+            <div class="filtro-fechas" style="margin-top:15px;">
+                <label style="font-size:13px; font-weight:600;">Filtrar desde:</label>
+                <input type="date" id="filtroEntradaDesde" onchange="renderEntradas()">
+                <label style="font-size:13px; font-weight:600;">hasta:</label>
+                <input type="date" id="filtroEntradaHasta" onchange="renderEntradas()">
+                <button class="btn btn-sm btn-warning" onclick="limpiarFiltros('entradas')">Limpiar</button>
+            </div>
+            <div class="table-container">
+                <table id="entradasTable">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>SKU</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Evento/Ubicación</th>
+                            <th>Responsable</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SALIDAS -->
+        <div id="salidas" class="tab-content">
+            <h2 class="section-title">📤 Registro de Salidas / Ventas</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    <input type="date" id="salidaFecha" required>
+                </div>
+                <div class="form-group">
+                    <label>Producto *</label>
+                    <select id="salidaProducto" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad *</label>
+                    <input type="number" id="salidaCantidad" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Salida *</label>
+                    <select id="salidaTipo" required>
+                        <option value="Venta">Venta</option>
+                        <option value="Baja">Baja</option>
+                        <option value="Merma">Merma</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Responsable *</label>
+                    <input type="text" id="salidaResponsable" placeholder="Nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Precio Venta (opcional)</label>
+                    <input type="number" id="salidaPrecio" min="0" step="0.01" placeholder="Sugerido según producto">
+                </div>
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea id="salidaObs" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="registrarSalida()">📤 Registrar Salida</button>
+                <button class="btn btn-info" onclick="exportarCSV('salidas')">📥 Exportar CSV</button>
+                <button class="btn btn-warning" onclick="limpiarFormSalida()">🗑️ Limpiar Formulario</button>
+            </div>
+            <div class="filtro-fechas" style="margin-top:15px;">
+                <label style="font-size:13px; font-weight:600;">Filtrar desde:</label>
+                <input type="date" id="filtroSalidaDesde" onchange="renderSalidas()">
+                <label style="font-size:13px; font-weight:600;">hasta:</label>
+                <input type="date" id="filtroSalidaHasta" onchange="renderSalidas()">
+                <button class="btn btn-sm btn-warning" onclick="limpiarFiltros('salidas')">Limpiar</button>
+            </div>
+            <div class="table-container">
+                <table id="salidasTable">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>SKU</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Tipo</th>
+                            <th>Responsable</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- REPORTES -->
+        <div id="reportes" class="tab-content">
+            <h2 class="section-title">📈 Reportes y Resumen</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="generarResumen()">📄 Generar Resumen</button>
+                <button class="btn btn-success" onclick="enviarWhatsApp()">📱 Enviar WhatsApp</button>
+                <button class="btn btn-info" onclick="enviarEmail()">📧 Enviar Email</button>
+                <button class="btn btn-warning" onclick="exportarCSV('inventarioCompleto')">📥 Exportar Completo</button>
+                <button class="btn btn-dark" onclick="imprimirReporte()">🖨️ Imprimir Reporte</button>
+            </div>
+            <div id="resumenContainer" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- CONFIGURACIÓN -->
+        <div id="config" class="tab-content">
+            <h2 class="section-title">⚙️ Configuración</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre del Negocio</label>
+                    <input type="text" id="cfgNombre">
+                </div>
+                <div class="form-group">
+                    <label>Email para reportes</label>
+                    <input type="email" id="cfgEmail" placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono WhatsApp</label>
+                    <input type="text" id="cfgTelefono" placeholder="+521234567890">
+                </div>
+                <div class="form-group">
+                    <label>Stock Mínimo por defecto</label>
+                    <input type="number" id="cfgStockMin">
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="guardarConfig()">💾 Guardar Configuración</button>
+                <button class="btn btn-info" onclick="exportarBackup()">💾 Descargar Backup JSON</button>
+                <button class="btn btn-warning" onclick="abrirModalImportarBackup()">📤 Restaurar Backup</button>
+                <button class="btn btn-danger" onclick="limpiarTodo()">🗑️ Limpiar Todo</button>
+            </div>
+            <div class="alert alert-info" style="margin-top:20px;">
+                <strong>💡 Información:</strong> Los datos se guardan en el navegador. Descarga un backup JSON periódicamente para no perder tu información.
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO -->
+    <div class="modal" id="modalProducto">
+        <div class="modal-content">
+            <h2 id="modalProductoTitulo">Nuevo Producto</h2>
+            <input type="hidden" id="prodId">
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Nombre del Producto *</label>
+                <input type="text" id="prodNombre" placeholder="Ej: Tascalate 500gr">
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Código SKU (auto si vacío)</label>
+                <input type="text" id="prodSKU" placeholder="Dejar vacío para auto-generar">
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Categoría *</label>
+                    <select id="prodCategoria">
+                        <option value="Materia Prima">Materia Prima</option>
+                        <option value="Producto en Proceso">Producto en Proceso</option>
+                        <option value="Producto Terminado">Producto Terminado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Unidad *</label>
+                    <select id="prodUnidad">
+                        <option value="Pieza">Pieza</option>
+                        <option value="Kg">Kilogramo</option>
+                        <option value="g">Gramo</option>
+                        <option value="L">Litro</option>
+                        <option value="ml">Mililitro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Stock Inicial *</label>
+                    <input type="number" id="prodStock" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Stock Mínimo *</label>
+                    <input type="number" id="prodStockMin" value="10" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Precio Costo *</label>
+                    <input type="number" id="prodCosto" value="0" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Precio Venta *</label>
+                    <input type="number" id="prodVenta" value="0" min="0" step="0.01">
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px; margin-top:10px;">
+                <label>Ubicación</label>
+                <input type="text" id="prodUbicacion" placeholder="Ej: Bodega 1">
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Modificado por *</label>
+                <input type="text" id="prodModificadoPor" placeholder="Tu nombre" required>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="cerrarModalProducto()">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarProducto()">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL STOCK -->
+    <div class="modal" id="modalStock">
+        <div class="modal-content">
+            <h2>📊 Ajustar Stock</h2>
+            <p style="margin-bottom:15px; color:#666;">Producto: <strong id="stockProductoNombre"></strong></p>
+            <p style="margin-bottom:15px; color:#666;">Stock actual: <strong id="stockActualValor"></strong></p>
+            <input type="hidden" id="stockProdId">
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Nuevo Stock *</label>
+                <input type="number" id="stockNuevoValor" min="0" required>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Motivo *</label>
+                <input type="text" id="stockMotivo" placeholder="Ej: Ajuste de inventario" required>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>Modificado por *</label>
+                <input type="text" id="stockModificadoPor" placeholder="Tu nombre" required>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="cerrarModalStock()">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarStock()">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL CAMBIOS -->
+    <div class="modal" id="modalHistorial">
+        <div class="modal-content" style="max-width:800px;">
+            <h2>📜 Historial de Cambios</h2>
+            <input type="text" class="search-box" id="buscarHistorial" placeholder="🔍 Buscar por usuario o acción..." onkeyup="filtrarHistorial()">
+            <div style="max-height:400px; overflow-y:auto;">
+                <table style="width:100%; font-size:12px;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Acción</th>
+                            <th>Detalle</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historialTbody"></tbody>
+                </table>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-info" onclick="exportarCSV('historial')">📥 Exportar CSV</button>
+                <button class="btn btn-danger" onclick="document.getElementById('modalHistorial').classList.remove('active')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AYUDA -->
+    <div class="modal" id="modalAyuda">
+        <div class="modal-content" style="max-width:700px;">
+            <h2>❓ Guía Rápida de Uso</h2>
+            <div style="font-size:14px; line-height:1.7;">
+                <h3 style="color:#667eea; margin-top:15px;">🚀 Primeros pasos</h3>
+                <ol style="padding-left:20px;">
+                    <li>Ve a <strong>Productos → Cargar Ejemplos</strong> para empezar con tus productos</li>
+                    <li>Configura tu email y WhatsApp en <strong>Configuración</strong></li>
+                    <li>Registra entradas al recibir mercancía</li>
+                    <li>Registra salidas al vender o dar de baja</li>
+                </ol>
+                
+                <h3 style="color:#667eea; margin-top:15px;">📊 Dashboard</h3>
+                <p>Muestra estadísticas en tiempo real, existencias, movimientos recientes y alertas de stock bajo.</p>
+                
+                <h3 style="color:#667eea; margin-top:15px;">🔖 SKU automático</h3>
+                <p>Los códigos se generan según el tipo de producto y su peso (ej: TAS-500G-001).</p>
+                
+                <h3 style="color:#667eea; margin-top:15px;">👤 Auditoría</h3>
+                <p>Cada modificación pide el nombre de quien la hace y queda registrada en el Historial.</p>
+                
+                <h3 style="color:#667eea; margin-top:15px;">💾 Backup</h3>
+                <p>Descarga backups JSON regularmente desde Configuración o el botón Backup en el header.</p>
+                
+                <h3 style="color:#667eea; margin-top:15px;">⌨️ Atajos de teclado</h3>
+                <p><strong>Ctrl+E</strong> = Entrada rápida · <strong>Ctrl+S</strong> = Salida rápida · <strong>Ctrl+H</strong> = Historial</p>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="document.getElementById('modalAyuda').classList.remove('active')">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORTAR CSV -->
+    <div class="modal" id="modalImportar">
+        <div class="modal-content">
+            <h2>📤 Importar Productos (CSV)</h2>
+            <div class="alert alert-info">
+                Formato esperado: <strong>SKU, Nombre, Categoría, Unidad, Stock, StockMin, Costo, Venta, Ubicación</strong>
+            </div>
+            <input type="file" id="archivoImport" accept=".csv" style="margin-bottom:15px; padding:10px;">
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="document.getElementById('modalImportar').classList.remove('active')">Cancelar</button>
+                <button class="btn btn-primary" onclick="importarCSV()">📤 Importar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL IMPORTAR BACKUP -->
+    <div class="modal" id="modalImportarBackup">
+        <div class="modal-content">
+            <h2>📤 Restaurar Backup JSON</h2>
+            <div class="alert alert-warning">
+                ⚠️ Esto reemplazará TODOS los datos actuales. Asegúrate de tener un backup.
+            </div>
+            <input type="file" id="archivoBackup" accept=".json" style="margin-bottom:15px; padding:10px;">
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="document.getElementById('modalImportarBackup').classList.remove('active')">Cancelar</button>
+                <button class="btn btn-primary" onclick="restaurarBackup()">📤 Restaurar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MOVIMIENTOS COMPLETOS -->
+    <div class="modal" id="modalMovimientos">
+        <div class="modal-content" style="max-width:900px;">
+            <h2>🔄 Todos los Movimientos</h2>
+            <div class="filtro-fechas">
+                <label>Tipo:</label>
+                <select id="filtroTipoMov" onchange="renderMovimientosCompletos()" style="padding:8px; border:2px solid #dee2e6; border-radius:8px;">
+                    <option value="">Todos</option>
+                    <option value="entrada">Solo entradas</option>
+                    <option value="salida">Solo salidas</option>
+                </select>
+                <label>Desde:</label>
+                <input type="date" id="filtroMovDesde" onchange="renderMovimientosCompletos()">
+                <label>Hasta:</label>
+                <input type="date" id="filtroMovHasta" onchange="renderMovimientosCompletos()">
+            </div>
+            <div style="max-height:500px; overflow-y:auto;">
+                <table style="width:100%; font-size:12px;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>SKU</th>
+                            <th>Producto</th>
+                            <th>Cant.</th>
+                            <th>Detalle</th>
+                            <th>Responsable</th>
+                        </tr>
+                    </thead>
+                    <tbody id="movimientosTbody"></tbody>
+                </table>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-info" onclick="exportarCSV('movimientos')">📥 Exportar CSV</button>
+                <button class="btn btn-danger" onclick="document.getElementById('modalMovimientos').classList.remove('active')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATOS ====================
+        let productos = JSON.parse(localStorage.getItem('productos')) || [];
+        let entradas = JSON.parse(localStorage.getItem('entradas')) || [];
+        let salidas = JSON.parse(localStorage.getItem('salidas')) || [];
+        let historialCambios = JSON.parse(localStorage.getItem('historialCambios')) || [];
+        let config = JSON.parse(localStorage.getItem('config')) || {
+            nombre: 'Productos Artesanales',
+            email: '',
+            telefono: '',
+            stockMin: 10
+        };
+
+        // ==================== NAVEGACIÓN ====================
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            
+            if (tabId === 'dashboard') actualizarDashboard();
+            if (tabId === 'productos') renderProductos();
+            if (tabId === 'entradas') { actualizarSelects(); renderEntradas(); }
+            if (tabId === 'salidas') { actualizarSelects(); renderSalidas(); }
+            if (tabId === 'reportes') generarResumen();
+        }
+
+        // ==================== SKU ====================
+        function generarSKU(nombre) {
+            const prefijos = {
+                'tascalate': 'TAS', 'cacao molido': 'CMO', 'cacao tostado': 'CTO',
+                'cacao garapiñado': 'CGA', 'cacao sin tostar': 'CST', 'mermelada': 'MER',
+                'chocoavena': 'CHO', 'queso doble crema': 'QDC', 'quesillo': 'QUE',
+                'sazonador': 'SAZ', 'provolone': 'PRO', 'queso': 'QUE'
+            };
+            const nombreLower = nombre.toLowerCase();
+            let prefijo = 'PRO';
+            for (const [key, val] of Object.entries(prefijos)) {
+                if (nombreLower.includes(key)) { prefijo = val; break; }
+            }
+            const peso = nombre.match(/(\d+)\s*(gr|g|kg|ml|l)/i);
+            let sufijoPeso = 'GEN';
+            if (peso) {
+                const num = peso[1];
+                const uni = peso[2].toLowerCase();
+                if (uni.startsWith('k')) sufijoPeso = num + 'K';
+                else if (uni.startsWith('g')) sufijoPeso = num + 'G';
+                else if (uni.startsWith('m')) sufijoPeso = num + 'ML';
+                else if (uni.startsWith('l')) sufijoPeso = num + 'L';
+            }
+            const count = productos.filter(p => p.sku && p.sku.startsWith(prefijo)).length + 1;
+            return `${prefijo}-${sufijoPeso}-${String(count).padStart(3, '0')}`;
+        }
+
+        // ==================== DASHBOARD ====================
+        function actualizarDashboard() {
+            document.getElementById('totalProductos').textContent = productos.length;
+            let inversion = 0, ganancia = 0, unidades = 0, valorVenta = 0, stockBajo = 0;
+            
+            productos.forEach(p => {
+                inversion += p.costo * p.stock;
+                ganancia += (p.venta - p.costo) * p.stock;
+                unidades += p.stock;
+                valorVenta += p.venta * p.stock;
+                if (p.stock <= p.stockMin) stockBajo++;
+            });
+            
+            document.getElementById('totalInversion').textContent = '$' + inversion.toFixed(2);
+            document.getElementById('totalGanancia').textContent = '$' + ganancia.toFixed(2);
+            document.getElementById('totalUnidades').textContent = unidades;
+            document.getElementById('valorVenta').textContent = '$' + valorVenta.toFixed(2);
+            document.getElementById('stockBajo').textContent = stockBajo;
+            
+            renderExistencias();
+            renderMovimientosRecientes();
+            renderAlertas();
+        }
+
+        function renderExistencias() {
+            const contenedor = document.getElementById('existenciasContainer');
+            if (productos.length === 0) {
+                contenedor.innerHTML = '<div class="empty-state">📭 No hay productos.<br>Ve a "Productos → Cargar Ejemplos"</div>';
+                return;
+            }
+            contenedor.innerHTML = productos.map(p => {
+                let clase = 'existe-ok';
+                let icono = '✅';
+                if (p.stock === 0) { clase = 'existe-cero'; icono = '❌'; }
+                else if (p.stock <= p.stockMin) { clase = 'existe-bajo'; icono = '⚠️'; }
+                return `
+                    <div class="movimiento-item" data-nombre="${p.nombre.toLowerCase()}" data-sku="${p.sku.toLowerCase()}">
+                        <div>
+                            <strong>${p.nombre}</strong><br>
+                            <small style="color:#666;">${p.sku}</small>
+                        </div>
+                        <div style="text-align:right;">
+                            <span class="${clase}">${icono} ${p.stock} ${p.unidad}</span><br>
+                            <small style="color:#666;">Mín: ${p.stockMin}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filtrarExistencias() {
+            const filtro = document.getElementById('buscarExistencia').value.toLowerCase();
+            document.querySelectorAll('#existenciasContainer .movimiento-item').forEach(item => {
+                const nombre = item.dataset.nombre || '';
+                const sku = item.dataset.sku || '';
+                item.style.display = (nombre.includes(filtro) || sku.includes(filtro)) ? '' : 'none';
+            });
+        }
+
+        function renderMovimientosRecientes() {
+            const contenedor = document.getElementById('movimientosContainer');
+            const todos = [
+                ...entradas.map(e => ({ ...e, tipoMov: 'entrada' })),
+                ...salidas.map(s => ({ ...s, tipoMov: 'salida' }))
+            ].sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 15);
+            
+            if (todos.length === 0) {
+                contenedor.innerHTML = '<div class="empty-state">📭 Sin movimientos aún</div>';
+                return;
+            }
+            
+            contenedor.innerHTML = todos.map(m => {
+                const esEntrada = m.tipoMov === 'entrada';
+                return `
+                    <div class="movimiento-item ${esEntrada ? 'movimiento-entrada' : 'movimiento-salida'}">
+                        <div>
+                            <strong>${esEntrada ? '📥' : '📤'} ${m.producto}</strong><br>
+                            <small style="color:#666;">${m.fecha} · ${m.sku}</small>
+                        </div>
+                        <div style="text-align:right;">
+                            <strong style="color:${esEntrada ? '#28a745' : '#dc3545'};">
+                                ${esEntrada ? '+' : '-'}${m.cantidad}
+                            </strong><br>
+                            <small style="color:#666;">${esEntrada ? m.evento : m.tipo}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAlertas() {
+            const tbody = document.querySelector('#alertasTable tbody');
+            const alertas = productos.filter(p => p.stock <= p.stockMin);
+            
+            if (alertas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#28a745; padding:20px;">✅ Todos los productos tienen stock suficiente</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = alertas.map(p => {
+                const faltante = Math.max(0, p.stockMin - p.stock + 10);
+                const critico = p.stock <= p.stockMin * 0.5;
+                return `
+                    <tr class="${critico ? 'stock-critico' : 'stock-bajo'}">
+                        <td><strong>${p.sku}</strong></td>
+                        <td>${p.nombre}</td>
+                        <td><strong>${p.stock}</strong></td>
+                        <td>${p.stockMin}</td>
+                        <td>${faltante}</td>
+                        <td><span class="badge ${critico ? 'badge-danger' : 'badge-warning'}">${critico ? 'CRÍTICO' : 'BAJO'}</span></td>
+                        <td><button class="btn btn-success btn-sm" onclick="abrirModalEntradaRapidaProd('${p.id}')">📥 Reponer</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== ENTRADA/SALIDA RÁPIDA (DASHBOARD) ====================
+        function abrirModalEntradaRapida() {
+            if (productos.length === 0) { alert('Primero agrega productos'); return; }
+            showTab('entradas', document.querySelectorAll('.nav-tabs button')[2]);
+        }
+
+        function abrirModalSalidaRapida() {
+            if (productos.length === 0) { alert('Primero agrega productos'); return; }
+            showTab('salidas', document.querySelectorAll('.nav-tabs button')[3]);
+        }
+
+        function abrirModalEntradaRapidaProd(prodId) {
+            showTab('entradas', document.querySelectorAll('.nav-tabs button')[2]);
+            setTimeout(() => {
+                document.getElementById('entradaProducto').value = prodId;
+                document.getElementById('entradaCantidad').focus();
+            }, 100);
+        }
+
+        // ==================== PRODUCTOS ====================
+        function abrirModalProducto(id = null) {
+            document.getElementById('modalProducto').classList.add('active');
+            if (id) {
+                const p = productos.find(x => x.id === id);
+                document.getElementById('modalProductoTitulo').textContent = 'Editar Producto';
+                document.getElementById('prodId').value = p.id;
+                document.getElementById('prodNombre').value = p.nombre;
+                document.getElementById('prodSKU').value = p.sku;
+                document.getElementById('prodCategoria').value = p.categoria;
+                document.getElementById('prodUnidad').value = p.unidad;
+                document.getElementById('prodStock').value = p.stock;
+                document.getElementById('prodStockMin').value = p.stockMin;
+                document.getElementById('prodCosto').value = p.costo;
+                document.getElementById('prodVenta').value = p.venta;
+                document.getElementById('prodUbicacion').value = p.ubicacion || '';
+            } else {
+                document.getElementById('modalProductoTitulo').textContent = 'Nuevo Producto';
+                document.getElementById('prodId').value = '';
+                document.getElementById('prodNombre').value = '';
+                document.getElementById('prodSKU').value = '';
+                document.getElementById('prodCategoria').value = 'Producto Terminado';
+                document.getElementById('prodUnidad').value = 'Pieza';
+                document.getElementById('prodStock').value = '0';
+                document.getElementById('prodStockMin').value = config.stockMin;
+                document.getElementById('prodCosto').value = '0';
+                document.getElementById('prodVenta').value = '0';
+                document.getElementById('prodUbicacion').value = '';
+            }
+            document.getElementById('prodModificadoPor').value = '';
+        }
+
+        function cerrarModalProducto() {
+            document.getElementById('modalProducto').classList.remove('active');
+        }
+
+        function guardarProducto() {
+            const id = document.getElementById('prodId').value;
+            const nombre = document.getElementById('prodNombre').value.trim();
+            const modificadoPor = document.getElementById('prodModificadoPor').value.trim();
+            
+            if (!nombre) { alert('El nombre es obligatorio'); return; }
+            if (!modificadoPor) { alert('Debes indicar quién modifica'); return; }
+            
+            let sku = document.getElementById('prodSKU').value.trim();
+            if (!sku) sku = generarSKU(nombre);
+            
+            const datos = {
+                nombre, sku,
+                categoria: document.getElementById('prodCategoria').value,
+                unidad: document.getElementById('prodUnidad').value,
+                stock: parseInt(document.getElementById('prodStock').value) || 0,
+                stockMin: parseInt(document.getElementById('prodStockMin').value) || 10,
+                costo: parseFloat(document.getElementById('prodCosto').value) || 0,
+                venta: parseFloat(document.getElementById('prodVenta').value) || 0,
+                ubicacion: document.getElementById('prodUbicacion').value,
+                modificadoPor,
+                fechaModificacion: new Date().toISOString()
+            };
+            
+            if (id) {
+                const idx = productos.findIndex(x => x.id === id);
+                productos[idx] = { ...productos[idx], ...datos };
+                registrarCambio('Modificación producto', `SKU: ${sku}`, modificadoPor);
+            } else {
+                datos.id = Date.now().toString();
+                datos.fechaCreacion = new Date().toISOString();
+                productos.push(datos);
+                registrarCambio('Creación producto', `SKU: ${sku}`, modificadoPor);
+            }
+            
+            guardarDatos();
+            cerrarModalProducto();
+            renderProductos();
+            actualizarDashboard();
+            actualizarSelects();
+            mostrarAlerta('Producto guardado', 'success');
+        }
+
+        function eliminarProducto(id) {
+            const p = productos.find(x => x.id === id);
+            const modificadoPor = prompt('¿Quién elimina este producto?');
+            if (!modificadoPor) return;
+            if (!confirm(`¿Eliminar "${p.nombre}"?`)) return;
+            registrarCambio('Eliminación producto', `SKU: ${p.sku}`, modificadoPor);
+            productos = productos.filter(x => x.id !== id);
+            guardarDatos();
+            renderProductos();
+            actualizarDashboard();
+            actualizarSelects();
+            mostrarAlerta('Producto eliminado', 'success');
+        }
+
+        function renderProductos() {
+            const tbody = document.querySelector('#productosTable tbody');
+            const filtro = (document.getElementById('buscarProducto')?.value || '').toLowerCase();
+            const filtroCat = document.getElementById('filtroCategoria')?.value || '';
+            const orden = document.getElementById('ordenProductos')?.value || 'nombre';
+            
+            let lista = [...productos];
+            if (filtro) {
+                lista = lista.filter(p => 
+                    p.nombre.toLowerCase().includes(filtro) || 
+                    p.sku.toLowerCase().includes(filtro) ||
+                    (p.ubicacion && p.ubicacion.toLowerCase().includes(filtro))
+                );
+            }
+            if (filtroCat) lista = lista.filter(p => p.categoria === filtroCat);
+            
+            lista.sort((a, b) => {
+                if (orden === 'stock') return a.stock - b.stock;
+                if (orden === 'stockDesc') return b.stock - a.stock;
+                if (orden === 'ganancia') return (b.venta - b.costo) * b.stock - (a.venta - a.costo) * a.stock;
+                if (orden === 'inversion') return b.costo * b.stock - a.costo * a.stock;
+                return a.nombre.localeCompare(b.nombre);
+            });
+            
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:30px; color:#999;">No hay productos. Agrega uno nuevo o carga ejemplos.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lista.map(p => {
+                const gananciaUnit = p.venta - p.costo;
+                const invTotal = p.costo * p.stock;
+                let clase = '';
+                if (p.stock <= p.stockMin * 0.5) clase = 'stock-critico';
+                else if (p.stock <= p.stockMin) clase = 'stock-bajo';
+                return `
+                    <tr class="${clase}">
+                        <td><strong>${p.sku}</strong></td>
+                        <td>${p.nombre}</td>
+                        <td>${p.categoria}</td>
+                        <td><strong>${p.stock}</strong> ${p.unidad}</td>
+                        <td>${p.stockMin}</td>
+                        <td>$${p.costo.toFixed(2)}</td>
+                        <td>$${p.venta.toFixed(2)}</td>
+                        <td>$${gananciaUnit.toFixed(2)}</td>
+                        <td>$${invTotal.toFixed(2)}</td>
+                        <td>${p.ubicacion || '-'}</td>
+                        <td style="white-space:nowrap;">
+                            <button class="btn btn-warning btn-sm" onclick="abrirModalProducto('${p.id}')" title="Editar">✏️</button>
+                            <button class="btn btn-info btn-sm" onclick="abrirModalStock('${p.id}')" title="Ajustar stock">📊</button>
+                            <button class="btn btn-success btn-sm" onclick="entradaRapida('${p.id}')" title="Entrada">📥</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarProducto('${p.id}')" title="Eliminar">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filtrarProductos() { renderProductos(); }
+
+        function entradaRapida(id) {
+            showTab('entradas', document.querySelectorAll('.nav-tabs button')[2]);
+            setTimeout(() => {
+                document.getElementById('entradaProducto').value = id;
+                document.getElementById('entradaCantidad').focus();
+            }, 100);
+        }
+
+        function abrirModalStock(id) {
+            const p = productos.find(x => x.id === id);
+            document.getElementById('modalStock').classList.add('active');
+            document.getElementById('stockProdId').value = id;
+            document.getElementById('stockProductoNombre').textContent = p.nombre;
+            document.getElementById('stockActualValor').textContent = p.stock;
+            document.getElementById('stockNuevoValor').value = p.stock;
+            document.getElementById('stockMotivo').value = '';
+            document.getElementById('stockModificadoPor').value = '';
+        }
+
+        function cerrarModalStock() {
+            document.getElementById('modalStock').classList.remove('active');
+        }
+
+        function guardarStock() {
+            const id = document.getElementById('stockProdId').value;
+            const nuevoStock = parseInt(document.getElementById('stockNuevoValor').value);
+            const motivo = document.getElementById('stockMotivo').value.trim();
+            const modificadoPor = document.getElementById('stockModificadoPor').value.trim();
+            
+            if (!motivo || !modificadoPor) { alert('Motivo y nombre son obligatorios'); return; }
+            
+            const idx = productos.findIndex(x => x.id === id);
+            productos[idx].stock = nuevoStock;
+            productos[idx].modificadoPor = modificadoPor;
+            productos[idx].fechaModificacion = new Date().toISOString();
+            
+            registrarCambio('Ajuste stock', `Producto: ${productos[idx].nombre} | Stock nuevo: ${nuevoStock} | Motivo: ${motivo}`, modificadoPor);
+            guardarDatos();
+            cerrarModalStock();
+            renderProductos();
+            actualizarDashboard();
+            mostrarAlerta('Stock ajustado', 'success');
+        }
+
+        // ==================== ENTRADAS ====================
+        function registrarEntrada() {
+            const fecha = document.getElementById('entradaFecha').value;
+            const prodId = document.getElementById('entradaProducto').value;
+            const cantidad = parseInt(document.getElementById('entradaCantidad').value);
+            const evento = document.getElementById('entradaEvento').value.trim();
+            const responsable = document.getElementById('entradaResponsable').value.trim();
+            const obs = document.getElementById('entradaObs').value.trim();
+            const costoNuevo = parseFloat(document.getElementById('entradaCosto').value);
+            
+            if (!fecha || !prodId || !cantidad || !evento || !responsable) {
+                alert('Todos los campos con * son obligatorios');
+                return;
+            }
+            if (cantidad <= 0) { alert('La cantidad debe ser mayor a 0'); return; }
+            
+            const prod = productos.find(x => x.id === prodId);
+            const entrada = {
+                id: Date.now().toString(),
+                fecha, productoId: prodId, sku: prod.sku, producto: prod.nombre,
+                cantidad, evento, responsable, observaciones: obs
+            };
+            
+            entradas.push(entrada);
+            prod.stock += cantidad;
+            
+            if (!isNaN(costoNuevo) && costoNuevo > 0) {
+                prod.costo = costoNuevo;
+            }
+            
+            registrarCambio('Entrada mercancía', `SKU: ${prod.sku} | Cantidad: ${cantidad} | Evento: ${evento}`, responsable);
+            guardarDatos();
+            renderEntradas();
+            renderProductos();
+            actualizarDashboard();
+            actualizarSelects();
+            limpiarFormEntrada();
+            mostrarAlerta('✅ Entrada registrada correctamente', 'success');
+        }
+
+        function limpiarFormEntrada() {
+            document.getElementById('entradaCantidad').value = '';
+            document.getElementById('entradaObs').value = '';
+            document.getElementById('entradaCosto').value = '';
+            document.getElementById('entradaEvento').value = '';
+            document.getElementById('entradaResponsable').value = '';
+        }
+
+        function renderEntradas() {
+            const tbody = document.querySelector('#entradasTable tbody');
+            const desde = document.getElementById('filtroEntradaDesde')?.value;
+            const hasta = document.getElementById('filtroEntradaHasta')?.value;
+            
+            let lista = [...entradas].reverse();
+            if (desde) lista = lista.filter(e => e.fecha >= desde);
+            if (hasta) lista = lista.filter(e => e.fecha <= hasta);
+            
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#999;">No hay entradas registradas</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lista.map(e => `
+                <tr>
+                    <td>${e.fecha}</td>
+                    <td><strong>${e.sku}</strong></td>
+                    <td>${e.producto}</td>
+                    <td style="color:#28a745; font-weight:600;">+${e.cantidad}</td>
+                    <td>${e.evento}</td>
+                    <td>${e.responsable}</td>
+                    <td>${e.observaciones || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ==================== SALIDAS ====================
+        function registrarSalida() {
+            const fecha = document.getElementById('salidaFecha').value;
+            const prodId = document.getElementById('salidaProducto').value;
+            const cantidad = parseInt(document.getElementById('salidaCantidad').value);
+            const tipo = document.getElementById('salidaTipo').value;
+            const responsable = document.getElementById('salidaResponsable').value.trim();
+            const obs = document.getElementById('salidaObs').value.trim();
+            const precio = parseFloat(document.getElementById('salidaPrecio').value);
+            
+            if (!fecha || !prodId || !cantidad || !responsable) {
+                alert('Todos los campos con * son obligatorios');
+                return;
+            }
+            
+            const prod = productos.find(x => x.id === prodId);
+            if (prod.stock < cantidad) {
+                alert(`❌ Stock insuficiente.\nStock actual de ${prod.nombre}: ${prod.stock}\nCantidad solicitada: ${cantidad}`);
+                return;
+            }
+            
+            const salida = {
+                id: Date.now().toString(),
+                fecha, productoId: prodId, sku: prod.sku, producto: prod.nombre,
+                cantidad, tipo, responsable, observaciones: obs,
+                precio: !isNaN(precio) ? precio : prod.venta
+            };
+            
+            salidas.push(salida);
+            prod.stock -= cantidad;
+            
+            registrarCambio('Salida mercancía', `SKU: ${prod.sku} | Cantidad: ${cantidad} | Tipo: ${tipo}`, responsable);
+            guardarDatos();
+            renderSalidas();
+            renderProductos();
+            actualizarDashboard();
+            actualizarSelects();
+            limpiarFormSalida();
+            mostrarAlerta('✅ Salida registrada correctamente', 'success');
+        }
+
+        function limpiarFormSalida() {
+            document.getElementById('salidaCantidad').value = '';
+            document.getElementById('salidaObs').value = '';
+            document.getElementById('salidaPrecio').value = '';
+            document.getElementById('salidaResponsable').value = '';
+        }
+
+        function renderSalidas() {
+            const tbody = document.querySelector('#salidasTable tbody');
+            const desde = document.getElementById('filtroSalidaDesde')?.value;
+            const hasta = document.getElementById('filtroSalidaHasta')?.value;
+            
+            let lista = [...salidas].reverse();
+            if (desde) lista = lista.filter(s => s.fecha >= desde);
+            if (hasta) lista = lista.filter(s => s.fecha <= hasta);
+            
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#999;">No hay salidas registradas</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lista.map(s => `
+                <tr>
+                    <td>${s.fecha}</td>
+                    <td><strong>${s.sku}</strong></td>
+                    <td>${s.producto}</td>
+                    <td style="color:#dc3545; font-weight:600;">-${s.cantidad}</td>
+                    <td><span class="badge badge-info">${s.tipo}</span></td>
+                    <td>${s.responsable}</td>
+                    <td>${s.observaciones || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ==================== MOVIMIENTOS COMPLETOS ====================
+        function verTodosMovimientos() {
+            document.getElementById('modalMovimientos').classList.add('active');
+            renderMovimientosCompletos();
+        }
+
+        function renderMovimientosCompletos() {
+            const tbody = document.getElementById('movimientosTbody');
+            const filtroTipo = document.getElementById('filtroTipoMov').value;
+            const desde = document.getElementById('filtroMovDesde').value;
+            const hasta = document.getElementById('filtroMovHasta').value;
+            
+            let lista = [
+                ...entradas.map(e => ({ ...e, tipoMov: 'entrada', detalle: e.evento })),
+                ...salidas.map(s => ({ ...s, tipoMov: 'salida', detalle: s.tipo }))
+            ].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            if (filtroTipo === 'entrada') lista = lista.filter(m => m.tipoMov === 'entrada');
+            if (filtroTipo === 'salida') lista = lista.filter(m => m.tipoMov === 'salida');
+            if (desde) lista = lista.filter(m => m.fecha >= desde);
+            if (hasta) lista = lista.filter(m => m.fecha <= hasta);
+            
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:#999;">Sin movimientos</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lista.map(m => `
+                <tr>
+                    <td>${m.fecha}</td>
+                    <td><span class="badge ${m.tipoMov === 'entrada' ? 'badge-success' : 'badge-danger'}">${m.tipoMov === 'entrada' ? '📥 Entrada' : '📤 Salida'}</span></td>
+                    <td><strong>${m.sku}</strong></td>
+                    <td>${m.producto}</td>
+                    <td style="color:${m.tipoMov === 'entrada' ? '#28a745' : '#dc3545'}; font-weight:600;">
+                        ${m.tipoMov === 'entrada' ? '+' : '-'}${m.cantidad}
+                    </td>
+                    <td>${m.detalle}</td>
+                    <td>${m.responsable}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ==================== HISTORIAL ====================
+        function abrirHistorialModal() {
+            document.getElementById('modalHistorial').classList.add('active');
+            renderHistorial();
+        }
+
+        function renderHistorial() {
+            const tbody = document.getElementById('historialTbody');
+            const filtro = (document.getElementById('buscarHistorial')?.value || '').toLowerCase();
+            
+            let lista = [...historialCambios].reverse();
+            if (filtro) {
+                lista = lista.filter(h => 
+                    h.usuario.toLowerCase().includes(filtro) || 
+                    h.tipo.toLowerCase().includes(filtro) || 
+                    h.descripcion.toLowerCase().includes(filtro)
+                );
+            }
+            
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#999;">Sin registros</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lista.map(h => `
+                <tr>
+                    <td>${new Date(h.fecha).toLocaleString('es-ES')}</td>
+                    <td><strong>${h.tipo}</strong></td>
+                    <td>${h.descripcion}</td>
+                    <td><span class="badge badge-info">${h.usuario}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function filtrarHistorial() { renderHistorial(); }
+
+        // ==================== SELECTS ====================
+        function actualizarSelects() {
+            const options = productos.map(p => 
+                `<option value="${p.id}">${p.sku} - ${p.nombre} (Stock: ${p.stock})</option>`
+            ).join('');
+            
+            const ep = document.getElementById('entradaProducto');
+            const sp = document.getElementById('salidaProducto');
+            if (ep) ep.innerHTML = options;
+            if (sp) sp.innerHTML = options;
+            
+            const hoy = new Date().toISOString().split('T')[0];
+            const ef = document.getElementById('entradaFecha');
+            const sf = document.getElementById('salidaFecha');
+            if (ef) ef.value = hoy;
+            if (sf) sf.value = hoy;
+        }
+
+        // ==================== HISTORIAL/CAMBIOS ====================
+        function registrarCambio(tipo, descripcion, usuario) {
+            historialCambios.push({
+                fecha: new Date().toISOString(),
+                tipo, descripcion, usuario
+            });
+            localStorage.setItem('historialCambios', JSON.stringify(historialCambios));
+        }
+
+        // ==================== CSV EXPORTACIÓN ====================
+        function exportarCSV(tipo) {
+            let data = [], filename = '';
+            
+            if (tipo === 'productos') {
+                data = [['SKU', 'Producto', 'Categoría', 'Unidad', 'Stock', 'Stock Mín', 'Precio Costo', 'Precio Venta', 'Ganancia Unit', 'Inv Total', 'Ubicación', 'Modificado por']];
+                productos.forEach(p => {
+                    data.push([p.sku, p.nombre, p.categoria, p.unidad, p.stock, p.stockMin, p.costo, p.venta, p.venta - p.costo, (p.costo * p.stock).toFixed(2), p.ubicacion || '', p.modificadoPor || '']);
+                });
+                filename = 'productos_' + new Date().toISOString().split('T')[0] + '.csv';
+            } else if (tipo === 'entradas') {
+                data = [['Fecha', 'SKU', 'Producto', 'Cantidad', 'Evento', 'Responsable', 'Observaciones']];
+                entradas.forEach(e => data.push([e.fecha, e.sku, e.producto, e.cantidad, e.evento, e.responsable, e.observaciones || '']));
+                filename = 'entradas_' + new Date().toISOString().split('T')[0] + '.csv';
+            } else if (tipo === 'salidas') {
+                data = [['Fecha', 'SKU', 'Producto', 'Cantidad', 'Tipo', 'Responsable', 'Observaciones']];
+                salidas.forEach(s => data.push([s.fecha, s.sku, s.producto, s.cantidad, s.tipo, s.responsable, s.observaciones || '']));
+                filename = 'salidas_' + new Date().toISOString().split('T')[0] + '.csv';
+            } else if (tipo === 'historial') {
+                data = [['Fecha', 'Tipo', 'Descripción', 'Usuario']];
+                historialCambios.forEach(h => data.push([h.fecha, h.tipo, h.descripcion, h.usuario]));
+                filename = 'historial_' + new Date().toISOString().split('T')[0] + '.csv';
+            } else if (tipo === 'movimientos') {
+                data = [['Fecha', 'Tipo', 'SKU', 'Producto', 'Cantidad', 'Detalle', 'Responsable']];
+                [...entradas.map(e => ({...e, t:'Entrada', d:e.evento})), ...salidas.map(s => ({...s, t:'Salida', d:s.tipo}))]
+                    .sort((a,b) => new Date(b.fecha) - new Date(a.fecha))
+                    .forEach(m => data.push([m.fecha, m.t, m.sku, m.producto, m.cantidad, m.d, m.responsable]));
+                filename = 'movimientos_' + new Date().toISOString().split('T')[0] + '.csv';
+            } else if (tipo === 'inventarioCompleto') {
+                data = [['=== REPORTE DE INVENTARIO COMPLETO ==='], ['Generado:', new Date().toLocaleString('es-ES')], []];
+                data.push(['Producto', 'SKU', 'Stock', 'Costo Unit', 'Inversión', 'Precio Venta', 'Ganancia']);
+                let totalInv = 0, totalGan = 0;
+                productos.forEach(p => {
+                    const inv = p.costo * p.stock;
+                    const gan = (p.venta - p.costo) * p.stock;
+                    totalInv += inv; totalGan += gan;
+                    data.push([p.nombre, p.sku, p.stock, p.costo, inv.toFixed(2), p.venta, gan.toFixed(2)]);
+                });
+                data.push([], ['TOTALES', '', '', '', totalInv.toFixed(2), '', totalGan.toFixed(2)]);
+                data.push([], ['=== ENTRADAS ===']);
+                data.push(['Fecha', 'SKU', 'Producto', 'Cantidad', 'Evento', 'Responsable']);
+                entradas.forEach(e => data.push([e.fecha, e.sku, e.producto, e.cantidad, e.evento, e.responsable]));
+                data.push([], ['=== SALIDAS ===']);
+                data.push(['Fecha', 'SKU', 'Producto', 'Cantidad', 'Tipo', 'Responsable']);
+                salidas.forEach(s => data.push([s.fecha, s.sku, s.producto, s.cantidad, s.tipo, s.responsable]));
+                data.push([], ['=== HISTORIAL ===']);
+                data.push(['Fecha', 'Tipo', 'Descripción', 'Usuario']);
+                historialCambios.forEach(h => data.push([h.fecha, h.tipo, h.descripcion, h.usuario]));
+                filename = 'inventario_completo_' + new Date().toISOString().split('T')[0] + '.csv';
+            }
+            
+            const csvContent = '\ufeff' + data.map(row => 
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            mostrarAlerta('📥 Archivo descargado', 'success');
+        }
+
+        // ==================== IMPORTAR CSV ====================
+        function abrirModalImportar() {
+            document.getElementById('modalImportar').classList.add('active');
+        }
+
+        function importarCSV() {
+            const file = document.getElementById('archivoImport').files[0];
+            if (!file) { alert('Selecciona un archivo'); return; }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const lines = e.target.result.split('\n').filter(l => l.trim());
+                    let count = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const parts = lines[i].split(',').map(x => x.replace(/^"|"$/g, '').trim());
+                        if (parts.length < 2) continue;
+                        const [sku, nombre, categoria, unidad, stock, stockMin, costo, venta, ubicacion] = parts;
+                        if (!nombre) continue;
+                        productos.push({
+                            id: Date.now().toString() + i,
+                            sku: sku || generarSKU(nombre),
+                            nombre,
+                            categoria: categoria || 'Producto Terminado',
+                            unidad: unidad || 'Pieza',
+                            stock: parseInt(stock) || 0,
+                            stockMin: parseInt(stockMin) || 10,
+                            costo: parseFloat(costo) || 0,
+                            venta: parseFloat(venta) || 0,
+                            ubicacion: ubicacion || '',
+                            modificadoPor: 'Importación CSV',
+                            fechaCreacion: new Date().toISOString()
+                        });
+                        count++;
+                    }
+                    guardarDatos();
+                    renderProductos();
+                    actualizarDashboard();
+                    actualizarSelects();
+                    document.getElementById('modalImportar').classList.remove('active');
+                    registrarCambio('Importación CSV', `${count} productos importados`, 'Sistema');
+                    mostrarAlerta(`✅ ${count} productos importados`, 'success');
+                } catch (err) {
+                    alert('Error al importar: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== REPORTES ====================
+        function generarResumen() {
+            let totalInv = 0, totalGan = 0, valorVenta = 0, unidades = 0;
+            productos.forEach(p => {
+                totalInv += p.costo * p.stock;
+                totalGan += (p.venta - p.costo) * p.stock;
+                valorVenta += p.venta * p.stock;
+                unidades += p.stock;
+            });
+            
+            const stockBajo = productos.filter(p => p.stock <= p.stockMin);
+            const totalVentas = salidas.filter(s => s.tipo === 'Venta').reduce((sum, s) => sum + s.cantidad, 0);
+            
+            let resumen = `
+                <div class="alert alert-info">
+                    <h3>📊 Resumen del Inventario - ${new Date().toLocaleDateString('es-ES')}</h3>
+                    <div class="stats-grid" style="margin-top:15px;">
+                        <div class="stat-card c1"><h3>${productos.length}</h3><p>Productos</p></div>
+                        <div class="stat-card c2"><h3>$${totalInv.toFixed(2)}</h3><p>Inversión</p></div>
+                        <div class="stat-card c3"><h3>$${totalGan.toFixed(2)}</h3><p>Ganancia Potencial</p></div>
+                        <div class="stat-card c4"><h3>${unidades}</h3><p>Unidades</p></div>
+                        <div class="stat-card c5"><h3>${stockBajo.length}</h3><p>Stock Bajo</p></div>
+                        <div class="stat-card c6"><h3>${totalVentas}</h3><p>Unidades Vendidas</p></div>
+                    </div>
+                    <hr style="margin:15px 0;">
+                    <h4>📋 Detalle por Producto</h4>
+                    <div class="table-container" style="max-height:400px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SKU</th><th>Producto</th><th>Stock</th><th>Costo</th>
+                                    <th>Venta</th><th>Ganancia Unit</th><th>Inv. Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${productos.map(p => `
+                                    <tr>
+                                        <td>${p.sku}</td>
+                                        <td>${p.nombre}</td>
+                                        <td>${p.stock}</td>
+                                        <td>$${p.costo.toFixed(2)}</td>
+                                        <td>$${p.venta.toFixed(2)}</td>
+                                        <td>$${(p.venta - p.costo).toFixed(2)}</td>
+                                        <td>$${(p.costo * p.stock).toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('resumenContainer').innerHTML = resumen;
+        }
+
+        function enviarWhatsApp() {
+            let totalInv = 0, totalGan = 0;
+            productos.forEach(p => {
+                totalInv += p.costo * p.stock;
+                totalGan += (p.venta - p.costo) * p.stock;
+            });
+            
+            let mensaje = `📦 *REPORTE DE INVENTARIO*\n`;
+            mensaje += `📅 ${new Date().toLocaleDateString('es-ES')}\n`;
+            mensaje += `🏪 ${config.nombre}\n\n`;
+            mensaje += `📊 *RESUMEN:*\n`;
+            mensaje += `• Productos: ${productos.length}\n`;
+            mensaje += `• Inversión: $${totalInv.toFixed(2)}\n`;
+            mensaje += `• Ganancia: $${totalGan.toFixed(2)}\n\n`;
+            mensaje += `📋 *EXISTENCIAS:*\n`;
+            productos.forEach(p => {
+                const emoji = p.stock === 0 ? '❌' : p.stock <= p.stockMin ? '⚠️' : '✅';
+                mensaje += `${emoji} ${p.nombre}\n`;
+                mensaje += `   SKU: ${p.sku} | Stock: ${p.stock}\n`;
+            });
+            
+            const url = config.telefono 
+                ? `https://wa.me/${config.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`
+                : `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+
+        function enviarEmail() {
+            let totalInv = 0, totalGan = 0;
+            productos.forEach(p => {
+                totalInv += p.costo * p.stock;
+                totalGan += (p.venta - p.costo) * p.stock;
+            });
+            
+            const asunto = `Reporte de Inventario - ${new Date().toLocaleDateString('es-ES')}`;
+            let cuerpo = `REPORTE DE INVENTARIO\n${config.nombre}\n\n`;
+            cuerpo += `Total Productos: ${productos.length}\n`;
+            cuerpo += `Inversión Total: $${totalInv.toFixed(2)}\n`;
+            cuerpo += `Ganancia Potencial: $${totalGan.toFixed(2)}\n\n`;
+            cuerpo += `DETALLE:\n`;
+            productos.forEach(p => {
+                cuerpo += `- ${p.nombre} (${p.sku}): Stock ${p.stock} | Costo $${p.costo} | Venta $${p.venta}\n`;
+            });
+            
+            window.location.href = `mailto:${config.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+        }
+
+        function imprimirReporte() {
+            generarResumen();
+            setTimeout(() => {
+                const win = window.open('', '_blank');
+                win.document.write(`
+                    <html><head><title>Reporte de Inventario</title>
+                    <style>body{font-family:Arial;padding:20px;} table{width:100%; border-collapse:collapse; margin:10px 0;} th,td{border:1px solid #ddd; padding:8px; text-align:left; font-size:12px;} th{background:#667eea; color:white;} h1{color:#667eea;}</style>
+                    </head><body>
+                    <h1>📦 ${config.nombre}</h1>
+                    <p><strong>Fecha:</strong> ${new Date().toLocaleString('es-ES')}</p>
+                    ${document.getElementById('resumenContainer').innerHTML}
+                    </body></html>
+                `);
+                win.document.close();
+                setTimeout(() => win.print(), 500);
+            }, 200);
+        }
+
+        function abrirModalReporteProductos() {
+            imprimirReporte();
+        }
+
+        function generarOrdenCompra() {
+            const faltantes = productos.filter(p => p.stock <= p.stockMin);
+            if (faltantes.length === 0) {
+                alert('✅ No hay productos con stock bajo. No es necesario orden de compra.');
+                return;
+            }
+            
+            let texto = `🛒 ORDEN DE COMPRA SUGERIDA\n${new Date().toLocaleDateString('es-ES')}\n\n`;
+            let totalEstimado = 0;
+            faltantes.forEach(p => {
+                const cantidadSugerida = Math.max(p.stockMin * 2 - p.stock, 10);
+                const costoEstimado = cantidadSugerida * p.costo;
+                totalEstimado += costoEstimado;
+                texto += `• ${p.nombre}\n`;
+                texto += `  SKU: ${p.sku}\n`;
+                texto += `  Stock actual: ${p.stock} / Mín: ${p.stockMin}\n`;
+                texto += `  Cantidad sugerida: ${cantidadSugerida}\n`;
+                texto += `  Costo estimado: $${costoEstimado.toFixed(2)}\n\n`;
+            });
+            texto += `TOTAL ESTIMADO: $${totalEstimado.toFixed(2)}`;
+            
+            const win = window.open('', '_blank');
+            win.document.write(`<html><head><title>Orden de Compra</title><style>body{font-family:Arial; padding:30px; white-space:pre-line; font-size:14px; line-height:1.6;} h2{color:#667eea;}</style></head><body><h2>🛒 Orden de Compra</h2><pre style="font-family:inherit;">${texto}</pre></body></html>`);
+            win.document.close();
+            
+            if (config.telefono) {
+                if (confirm('¿Deseas también enviarla por WhatsApp?')) {
+                    window.open(`https://wa.me/${config.telefono.replace(/\D/g, '')}?text=${encodeURIComponent(texto)}`, '_blank');
+                }
+            }
+        }
+
+        // ==================== CONFIG ====================
+        function guardarConfig() {
+            config.nombre = document.getElementById('cfgNombre').value;
+            config.email = document.getElementById('cfgEmail').value;
+            config.telefono = document.getElementById('cfgTelefono').value;
+            config.stockMin = parseInt(document.getElementById('cfgStockMin').value) || 10;
+            localStorage.setItem('config', JSON.stringify(config));
+            mostrarAlerta('✅ Configuración guardada', 'success');
+        }
+
+        function exportarBackup() {
+            const backup = { productos, entradas, salidas, historialCambios, config, fecha: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `backup_inventario_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            mostrarAlerta('💾 Backup descargado', 'success');
+        }
+
+        function abrirModalImportarBackup() {
+            document.getElementById('modalImportarBackup').classList.add('active');
+        }
+
+        function restaurarBackup() {
+            const file = document.getElementById('archivoBackup').files[0];
+            if (!file) { alert('Selecciona un archivo'); return; }
+            if (!confirm('⚠️ Esto reemplazará TODOS los datos. ¿Continuar?')) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    if (backup.productos) productos = backup.productos;
+                    if (backup.entradas) entradas = backup.entradas;
+                    if (backup.salidas) salidas = backup.salidas;
+                    if (backup.historialCambios) historialCambios = backup.historialCambios;
+                    if (backup.config) config = backup.config;
+                    guardarDatos();
+                    location.reload();
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function limpiarTodo() {
+            if (!confirm('⚠️ ¿Eliminar TODOS los datos? Esta acción no se puede deshacer.')) return;
+            if (!confirm('¿REALMENTE seguro? Se perderá todo el inventario.')) return;
+            localStorage.clear();
+            location.reload();
+        }
+
+        function limpiarFiltros(tipo) {
+            if (tipo === 'entradas') {
+                document.getElementById('filtroEntradaDesde').value = '';
+                document.getElementById('filtroEntradaHasta').value = '';
+                renderEntradas();
+            } else {
+                document.getElementById('filtroSalidaDesde').value = '';
+                document.getElementById('filtroSalidaHasta').value = '';
+                renderSalidas();
+            }
+        }
+
+        function abrirAyuda() {
+            document.getElementById('modalAyuda').classList.add('active');
+        }
+
+        // ==================== UTILIDADES ====================
+        function guardarDatos() {
+            localStorage.setItem('productos', JSON.stringify(productos));
+            localStorage.setItem('entradas', JSON.stringify(entradas));
+            localStorage.setItem('salidas', JSON.stringify(salidas));
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${tipo}`;
+            alert.textContent = mensaje;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '2000';
+            alert.style.minWidth = '250px';
+            alert.style.animation = 'fadeIn 0.3s';
+            document.body.appendChild(alert);
+            setTimeout(() => alert.remove(), 3000);
+        }
+
+        // ==================== PRODUCTOS EJEMPLO ====================
+        function cargarProductosEjemplo() {
+            if (productos.length > 0 && !confirm('Ya tienes productos. ¿Agregar ejemplos?')) return;
+            
+            const ejemplos = [
+                { nombre: 'Tascalate de 500gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 50, stockMin: 10, costo: 45, venta: 75, ubicacion: 'Bodega 1' },
+                { nombre: 'Tascalate de 250gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 50, stockMin: 10, costo: 25, venta: 45, ubicacion: 'Bodega 1' },
+                { nombre: 'Cacao Molido de 200gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 40, stockMin: 10, costo: 30, venta: 55, ubicacion: 'Bodega 1' },
+                { nombre: 'Cacao Tostado de 200gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 40, stockMin: 10, costo: 28, venta: 50, ubicacion: 'Bodega 2' },
+                { nombre: 'Cacao Garapiñado de 200gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 35, stockMin: 10, costo: 35, venta: 60, ubicacion: 'Bodega 2' },
+                { nombre: 'Cacao Sin Tostar de 200gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 30, stockMin: 10, costo: 25, venta: 45, ubicacion: 'Bodega 2' },
+                { nombre: 'Mermelada de Guayaba con Mango 400g', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 25, stockMin: 8, costo: 40, venta: 70, ubicacion: 'Bodega 3' },
+                { nombre: 'Mermelada de Mango con Piña 400gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 25, stockMin: 8, costo: 40, venta: 70, ubicacion: 'Bodega 3' },
+                { nombre: 'Chocoavena 500gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 45, stockMin: 10, costo: 38, venta: 65, ubicacion: 'Bodega 1' },
+                { nombre: 'Queso Doble Crema 450gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 20, stockMin: 5, costo: 55, venta: 90, ubicacion: 'Refrigerador 1' },
+                { nombre: 'Quesillo 500gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 18, stockMin: 5, costo: 50, venta: 85, ubicacion: 'Refrigerador 1' },
+                { nombre: 'Sazonador Natural 350gr', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 60, stockMin: 15, costo: 20, venta: 40, ubicacion: 'Bodega 2' },
+                { nombre: 'Queso Provolone por Pieza', categoria: 'Producto Terminado', unidad: 'Pieza', stock: 15, stockMin: 5, costo: 120, venta: 200, ubicacion: 'Refrigerador 2' }
+            ];
+            
+            ejemplos.forEach(e => {
+                const sku = generarSKU(e.nombre);
+                productos.push({
+                    id: Date.now().toString() + Math.random(),
+                    ...e, sku,
+                    modificadoPor: 'Sistema (ejemplo)',
+                    fechaCreacion: new Date().toISOString()
+                });
+            });
+            
+            guardarDatos();
+            renderProductos();
+            actualizarDashboard();
+            actualizarSelects();
+            registrarCambio('Carga de ejemplos', `${ejemplos.length} productos`, 'Sistema');
+            mostrarAlerta(`✅ ${ejemplos.length} productos cargados`, 'success');
+        }
+
+        // ==================== ATAJOS DE TECLADO ====================
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'e') { e.preventDefault(); abrirModalEntradaRapida(); }
+            if (e.ctrlKey && e.key === 's') { e.preventDefault(); abrirModalSalidaRapida(); }
+            if (e.ctrlKey && e.key === 'h') { e.preventDefault(); abrirHistorialModal(); }
+        });
+
+        // ==================== INICIALIZACIÓN ====================
+        function init() {
+            document.getElementById('cfgNombre').value = config.nombre;
+            document.getElementById('cfgEmail').value = config.email;
+            document.getElementById('cfgTelefono').value = config.telefono;
+            document.getElementById('cfgStockMin').value = config.stockMin;
+            actualizarSelects();
+            actualizarDashboard();
+            renderProductos();
+            renderEntradas();
+            renderSalidas();
+        }
+
+        init();
+
+        // Cerrar modales con click fuera
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
